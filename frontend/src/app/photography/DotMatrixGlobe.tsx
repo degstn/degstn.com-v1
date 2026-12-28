@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as THREE from "three";
 import GalleryModal from "./GalleryModal";
+import { ICONS } from "./icons";
 import styles from "./photography.module.css";
 import areaOverrides from "./areas.json";
 
@@ -738,25 +739,9 @@ export default function PhotographyPage() {
               className={`${styles.viewerButton} ${styles.viewerTopControlButton}`}
               aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
             >
-              {isFullscreen ? (
-                <svg
-                  className={styles.viewerControlIcon}
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path d="M9 4H4v5M4 4l6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
-                  <path d="M15 20h5v-5M20 20l-6-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
-                </svg>
-              ) : (
-                <svg
-                  className={styles.viewerControlIcon}
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path d="M4 9V4h5M4 4l6 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
-                  <path d="M20 15v5h-5M20 20l-6-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
-                </svg>
-              )}
+              <svg className={styles.viewerControlIcon} viewBox="0 0 24 24" aria-hidden="true">
+                {isFullscreen ? ICONS.exitFullscreen : ICONS.fullscreen}
+              </svg>
             </button>
             <button
               type="button"
@@ -765,7 +750,7 @@ export default function PhotographyPage() {
               aria-label="Close image viewer"
             >
               <svg className={styles.viewerControlIcon} viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
+                {ICONS.close}
               </svg>
             </button>
           </div>
@@ -792,7 +777,7 @@ export default function PhotographyPage() {
               aria-label="Previous image"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" strokeLinejoin="miter" />
+                {ICONS.previous}
               </svg>
             </button>
             <button
@@ -801,7 +786,7 @@ export default function PhotographyPage() {
               aria-label="Next image"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M10 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" strokeLinejoin="miter" />
+                {ICONS.next}
               </svg>
             </button>
           </div>
@@ -821,9 +806,7 @@ export default function PhotographyPage() {
                 title={showExifDetails ? "Hide metadata" : "Show metadata"}
               >
                 <svg className={styles.viewerInfoExifIcon} viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="5" y="5" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                  <circle cx="12" cy="8.9" r="1.05" fill="currentColor" />
-                  <path d="M12 11.9v3.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
+                  {ICONS.info}
                 </svg>
               </button>
             </div>

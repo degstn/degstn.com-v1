@@ -1,0 +1,752 @@
+/* =========================================================================
+   /words
+   Every color on these pages reads from the four --w-* variables declared
+   here (Tailwind exposes them as text-w-fg, bg-w-bg, border-w-line, …).
+   A theme zone retints the page by moving them: see _lib/theme.ts.
+   ========================================================================= */
+
+.words-root {
+  /* what the page is when nothing is retinting it */
+  --w-base-bg: #e2deda;
+  --w-base-fg: #4b5563;
+  --w-base-accent: #ba160c;
+  --w-base-line: #9ca3af;
+
+  /* what it is right now */
+  --w-bg: var(--w-base-bg);
+  --w-fg: var(--w-base-fg);
+  --w-accent: var(--w-base-accent);
+  --w-line: var(--w-base-line);
+  /* 0 → 1 while a theme zone has hold of the page */
+  --w-p: 0;
+
+  /* bracket hints, labels and other quiet marks (the site's opacity-60) */
+  --w-muted: color-mix(in srgb, var(--w-fg) 62%, transparent);
+  /* barely-there fills */
+  --w-faint: color-mix(in srgb, var(--w-fg) 9%, transparent);
+
+  background-color: var(--w-bg);
+  color: var(--w-fg);
+}
+
+@media (prefers-color-scheme: dark) {
+  .words-root {
+    --w-base-bg: #111111;
+    --w-base-fg: #f9fafb;
+    --w-base-accent: #ff4f00;
+    --w-base-line: #4b5563;
+  }
+}
+
+/* Jumping to a section (#anchor) glides instead of teleporting. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.words-root) {
+    scroll-behavior: smooth;
+  }
+}
+
+.words-root :focus-visible {
+  outline: 1px solid var(--w-accent);
+  outline-offset: 3px;
+}
+
+/* Same pixel-chamfered corners as the homepage's "open" button. */
+.w-chamfer {
+  clip-path: polygon(
+    4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%,
+    4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px
+  );
+}
+
+.w-chamfer-sm {
+  clip-path: polygon(
+    2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px,
+    100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%,
+    2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px
+  );
+}
+
+/* Small text buttons: [copy link], [play], [</>] … */
+.w-btn {
+  color: var(--w-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.w-btn:hover,
+.w-btn[aria-pressed='true'],
+.w-btn[aria-current='true'] {
+  color: var(--w-fg);
+}
+
+.w-btn[aria-pressed='true'],
+.w-btn[aria-current='true'] {
+  font-weight: 700;
+}
+
+.w-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* -------------------------------------------------------------------------
+   prose
+   Write plain tags inside an entry (<p>, <h3>, <ul>, <a>, <blockquote>,
+   <code>, <hr>) and they come out styled. Text keeps a readable measure;
+   figures and widgets may run the full width of the column.
+   ------------------------------------------------------------------------- */
+
+.w-flow {
+  font-size: 0.875rem;
+  line-height: 1.75;
+}
+
+.w-flow > * + * {
+  margin-top: 1.25rem;
+}
+
+.w-flow > :where(p, ul, ol, blockquote, h2, h3, h4, .w-measure) {
+  max-width: 42rem;
+}
+
+.w-flow > section,
+.w-flow > .w-zone {
+  margin-top: 4.5rem;
+}
+
+/* A section that opens a theme zone: the zone already made the gap. */
+.w-zone > section:first-child {
+  margin-top: 0;
+}
+
+/* Headings written straight into the flow. (Ones a component places for
+   itself, deeper down, keep their own styling.) */
+.w-flow > :where(h2) {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.w-flow > :where(h3) {
+  margin-top: 2.75rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.w-flow :where(p, li, blockquote) a:not(.w-plain) {
+  text-decoration: underline;
+  text-decoration-color: var(--w-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 120ms ease, text-decoration-color 120ms ease;
+}
+
+.w-flow :where(p, li, blockquote) a:not(.w-plain):hover {
+  color: var(--w-accent);
+  text-decoration-color: var(--w-accent);
+}
+
+.w-flow :where(strong) {
+  font-weight: 700;
+}
+
+/* Plain lists only: a <ul> or <ol> with a class of its own is a component's
+   business, not prose. */
+.w-flow :where(ul:not([class]), ol:not([class])) {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.w-flow :where(ul:not([class])) > li {
+  position: relative;
+  padding-left: 2ch;
+}
+
+.w-flow :where(ul:not([class])) > li::before {
+  content: '–';
+  position: absolute;
+  left: 0;
+  color: var(--w-muted);
+}
+
+.w-flow :where(ol:not([class])) {
+  counter-reset: w-ol;
+}
+
+.w-flow :where(ol:not([class])) > li {
+  position: relative;
+  padding-left: 4ch;
+  counter-increment: w-ol;
+}
+
+.w-flow :where(ol:not([class])) > li::before {
+  content: counter(w-ol, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  color: var(--w-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.w-flow :where(p, li, blockquote, figcaption) code {
+  padding: 0.05em 0.35em;
+  background: var(--w-faint);
+  font-size: 0.8125rem;
+}
+
+.w-flow :where(hr) {
+  border: 0;
+  border-top: 1px solid var(--w-line);
+  margin-top: 3rem;
+  margin-bottom: 3rem;
+}
+
+.w-flow :where(blockquote) {
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--w-accent);
+}
+
+/* The "#" that appears beside a section title on hover. */
+.w-anchor {
+  margin-left: 0.6ch;
+  color: var(--w-muted);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+:where(h2, h3):hover .w-anchor,
+.w-anchor:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .w-anchor {
+    opacity: 1;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   range input: the scrubber under the site-history widget, and anything
+   else that slides.
+   ------------------------------------------------------------------------- */
+
+.w-range {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.w-range:focus {
+  outline: none;
+}
+
+.w-range::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--w-line);
+}
+
+.w-range::-moz-range-track {
+  height: 1px;
+  background: var(--w-line);
+}
+
+.w-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border: 0;
+  border-radius: 0;
+  background: var(--w-accent);
+  clip-path: polygon(2px 0, 12px 0, 12px 2px, 14px 2px, 14px 12px, 12px 12px, 12px 14px, 2px 14px, 2px 12px, 0 12px, 0 2px, 2px 2px);
+}
+
+.w-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--w-accent);
+  clip-path: polygon(2px 0, 12px 0, 12px 2px, 14px 2px, 14px 12px, 12px 12px, 12px 14px, 2px 14px, 2px 12px, 0 12px, 0 2px, 2px 2px);
+}
+
+.w-range:focus-visible::-webkit-slider-thumb {
+  outline: 1px solid var(--w-accent);
+  outline-offset: 3px;
+}
+
+.w-range:focus-visible::-moz-range-thumb {
+  outline: 1px solid var(--w-accent);
+  outline-offset: 3px;
+}
+
+/* -------------------------------------------------------------------------
+   site history: the frame that replays old homepages
+   ------------------------------------------------------------------------- */
+
+/* The space the "screen" sits in: a plain block, as wide as the widget. */
+.w-stage-frame {
+  container: w-stage-frame / inline-size;
+}
+
+/* The "screen". Desktop recreations are 1280x800, phone ones 390x720.
+
+   Its height is worked out from the width of the frame around it (the cqw
+   here is the frame's) and never left to aspect-ratio. Safari gave an
+   aspect-ratio stage a height of 0 when it went from the phone's fixed height
+   back to the ratio, so switching mobile → desktop made the page vanish. */
+.w-stage {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: calc(100cqw * 800 / 1280);
+  margin-inline: auto;
+  /* lets the recreation size itself off this box (the cqw unit in .w-scene) */
+  container-type: inline-size;
+}
+
+/* The phone: as tall as the window comfortably allows, and as narrow as
+   that makes it. Code and screenshots keep the wide frame. */
+.w-stage[data-view='page'][data-device='m'] {
+  --w-stage-h: min(72svh, 640px);
+  height: var(--w-stage-h);
+  width: calc(var(--w-stage-h) * 390 / 720);
+  max-width: 100%;
+  border-inline: 1px solid var(--w-line);
+}
+
+/* Before the page has loaded its script, make the call the script will
+   make: the phone when there is less than 600px of room. */
+@container w-stage-frame (max-width: 599.98px) {
+  .w-stage[data-view='page'][data-device='auto'] {
+    --w-stage-h: min(72svh, 640px);
+    height: var(--w-stage-h);
+    width: calc(var(--w-stage-h) * 390 / 720);
+    max-width: 100%;
+    border-inline: 1px solid var(--w-line);
+  }
+}
+
+.w-stage[data-view='code'] {
+  overflow: auto;
+}
+
+@media (max-width: 767px) {
+  .w-stage[data-view='code'] {
+    height: 62svh;
+  }
+}
+
+/* One original-page pixel, scaled to the frame: --u. Every position and
+   size inside a recreation is a multiple of it. */
+.w-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  --u: calc(100cqw / var(--vw, 1280));
+}
+
+.w-scene > * {
+  position: absolute;
+  margin: 0;
+  white-space: pre;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.w-era-link:hover {
+  text-decoration: underline;
+  text-underline-offset: calc(var(--u) * 4);
+}
+
+.w-era-act {
+  cursor: pointer;
+}
+
+/* Today's homepage reveals a bracket hint beside a link on hover. */
+.w-era-hint {
+  visibility: hidden;
+  margin-left: calc(var(--u) * 4);
+  font-weight: 400;
+  opacity: 0.5;
+}
+
+.w-era-hinted:hover > .w-era-hint {
+  visibility: visible;
+}
+
+/* Scrubber ticks: a hairline on the track, a number under it. */
+.w-tick-mark {
+  position: absolute;
+  top: 9px;
+  width: 1px;
+  height: 10px;
+  margin-left: -0.5px;
+  background: var(--w-line);
+  pointer-events: none;
+}
+
+.w-tick {
+  position: absolute;
+  top: 28px;
+  transform: translateX(-50%);
+  padding: 2px 4px;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--w-muted);
+  cursor: pointer;
+}
+
+.w-tick:hover {
+  color: var(--w-fg);
+}
+
+.w-tick[data-on] {
+  color: var(--w-accent);
+  font-weight: 700;
+}
+
+/* -------------------------------------------------------------------------
+   photography chapter opener
+   ------------------------------------------------------------------------- */
+
+/* The area the globe may fill; the canvas is the largest square inside it. */
+.w-opener-globe {
+  container-type: size;
+}
+
+.w-opener-canvas {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* -------------------------------------------------------------------------
+   photography exhibits
+   These recreate pieces of /photography, so they keep that page's own
+   colors no matter what palette the page around them is in.
+   ------------------------------------------------------------------------- */
+
+/* --- the pin and its hover box, magnified ------------------------------ */
+
+.w-pin-patch {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+}
+
+/* 120 real pixels across the frame: --z is one of them. */
+.w-pin-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  --z: calc(100cqw / 120);
+}
+
+.w-pin-scene[data-era='then'] {
+  background: #1a1a1a;
+  --w-pin-dot: #ff4f00;
+}
+
+.w-pin-scene[data-era='now'] {
+  background: #111111;
+  --w-pin-dot: #c23c00;
+}
+
+.w-pin-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle at center,
+    var(--w-pin-dot) 0,
+    var(--w-pin-dot) calc(var(--z) * 2),
+    transparent calc(var(--z) * 2 + 1px)
+  );
+  background-size: calc(var(--z) * 7.85) calc(var(--z) * 7.85);
+  background-position: calc(var(--z) * 1.4) calc(var(--z) * 3.1);
+}
+
+/* Same structure as .my-globe-html-container: label stacked on the pin,
+   anchored by the pin's bottom edge. */
+.w-pin-holder {
+  position: absolute;
+  left: calc(var(--z) * 60);
+  top: calc(var(--z) * 47);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -100%);
+  isolation: isolate;
+}
+
+.w-pin-label {
+  position: relative;
+  padding: calc(var(--z) * 5) calc(var(--z) * 8);
+  color: #f9fafb;
+  font-size: calc(var(--z) * 14);
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.w-pin-scene[data-era='now'] .w-pin-label::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--z) * -6) calc(var(--z) * -12);
+  z-index: -1;
+  -webkit-backdrop-filter: blur(calc(var(--z) * 1.5));
+  backdrop-filter: blur(calc(var(--z) * 1.5));
+  -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+}
+
+.w-pin-square {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(var(--z) * 5);
+  height: calc(var(--z) * 5);
+  border: calc(var(--z) * 1) solid transparent;
+  background-color: #f9fafb;
+}
+
+.w-pin-select {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.w-pin-scene[data-era='then'] .w-pin-select {
+  top: calc(var(--z) * -7.3);
+  left: calc(var(--z) * -7.4);
+  width: calc(var(--z) * 18);
+  height: calc(var(--z) * 18);
+  border: calc(var(--z) * 3.5) solid #f9fafb;
+}
+
+.w-pin-scene[data-era='now'] .w-pin-select {
+  top: 50%;
+  left: 50%;
+  width: calc(var(--z) * 14);
+  height: calc(var(--z) * 14);
+  border: calc(var(--z) * 2) solid #f9fafb;
+  transform: translate(-50%, -50%);
+}
+
+/* --- matrix rain -------------------------------------------------------- */
+
+/* As it was in DotMatrixGlobe.tsx: gradient, duration and keyframes. */
+.w-matrix {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent 0%, rgba(0, 255, 0, 0.03) 50%, transparent 100%);
+  animation: w-matrix-rain 20s linear infinite;
+}
+
+/* Not as it was: seven times the green, four times the speed. */
+.w-matrix[data-loud] {
+  background: linear-gradient(transparent 0%, rgba(0, 255, 0, 0.21) 50%, transparent 100%);
+  animation-duration: 5s;
+}
+
+@keyframes w-matrix-rain {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w-matrix {
+    animation: none;
+  }
+}
+
+/* --- icon sheet --------------------------------------------------------- */
+
+/* Each icon is a 49px drawing whose grid has to land on whole pixels (see
+   IconSheet.tsx), so nothing between the sheet's corner and an icon may sit
+   at a fraction of one. Columns that each take a ninth of the width would:
+   the rules in the @supports block below round everything down to whole
+   pixels instead. Browsers too old for round() get the plain layout above
+   it, where the browser does the rounding as it paints. */
+.w-icons-frame {
+  container-type: inline-size;
+}
+
+.w-icon-cell {
+  container-type: inline-size;
+  background: #111111;
+  color: #f5f5f5;
+}
+
+/* The photo viewer's button: orange on black, inverted when pressed. */
+.w-icon-tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  color: #ff4f00;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.w-icon-tile:hover {
+  background: #ff4f00;
+  color: #0a0a0a;
+}
+
+/* The icon's size is set on the <svg> itself, in whole pixels. */
+.w-icon-tile svg {
+  display: block;
+}
+
+@supports (width: round(down, 1px, 1px)) {
+  /* Whole-pixel columns. The last one takes whatever is left over, so the
+     sheet still ends flush with the figures around it. (1px: the sheet's
+     left border.) */
+  .w-icons {
+    --w-icon-cols: 3;
+    --w-icon-col: round(down, calc((100cqw - 1px) / var(--w-icon-cols)), 1px);
+    grid-template-columns: repeat(2, var(--w-icon-col)) minmax(0, 1fr);
+  }
+
+  @media (min-width: 640px) {
+    .w-icons {
+      --w-icon-cols: 5;
+      grid-template-columns: repeat(4, var(--w-icon-col)) minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .w-icons {
+      --w-icon-cols: 9;
+      grid-template-columns: repeat(8, var(--w-icon-col)) minmax(0, 1fr);
+    }
+  }
+
+  /* The icon sits a whole number of pixels in from the tile's corner, and
+     the tile is exactly that much taller than it: a square, give or take a
+     pixel. (100cqw here is the cell's width.) */
+  .w-icon-tile {
+    --w-icon-inset: round(down, calc((100cqw - 49px) / 2), 1px);
+    display: block;
+    /* (Safari centers a block's children too, if told to.) */
+    place-items: normal;
+    aspect-ratio: auto;
+    height: calc(var(--w-icon-inset) * 2 + 49px);
+    padding: var(--w-icon-inset) 0 0 var(--w-icon-inset);
+  }
+}
+
+/* The 24-unit grid the icons are drawn on, and the same grid on a pressed
+   (orange) tile. */
+.w-icon-grid {
+  fill: #383838;
+  transition: fill 150ms ease;
+}
+
+.w-icon-tile:hover .w-icon-grid {
+  fill: #cc3f00;
+}
+
+/* --- the pixel square ---------------------------------------------------- */
+
+/* A recreation of a piece of another page keeps the site's own colors, even
+   inside a theme zone that has retinted everything around it. */
+.w-own-palette {
+  --w-bg: var(--w-base-bg);
+  --w-fg: var(--w-base-fg);
+  --w-accent: var(--w-base-accent);
+  --w-line: var(--w-base-line);
+  --w-muted: color-mix(in srgb, var(--w-fg) 62%, transparent);
+  --w-faint: color-mix(in srgb, var(--w-fg) 9%, transparent);
+  background-color: var(--w-bg);
+  color: var(--w-fg);
+}
+
+/* Something to point at. The one under the loupe is underlined. */
+.w-specimen {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+/* One that fills its column instead of shrinking to fit: the language bar,
+   20rem wide as it is on /git. */
+.w-specimen[data-wide] {
+  width: 100%;
+  max-width: 20rem;
+}
+
+.w-specimen[data-on]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -6px;
+  height: 1px;
+  background: var(--w-accent);
+}
+
+/* One line, one color, even where two lines cross. */
+.w-loupe-grid {
+  fill: var(--w-fg);
+  opacity: 0.18;
+}
+
+/* -------------------------------------------------------------------------
+   code
+   Three tones, like the rest of the site: text, quiet, orange.
+   ------------------------------------------------------------------------- */
+
+.w-code {
+  margin: 0;
+  overflow-x: auto;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  tab-size: 2;
+  white-space: pre;
+  -webkit-overflow-scrolling: touch;
+}
+
+.w-code .tok-c {
+  color: var(--w-muted);
+}
+
+.w-code .tok-s {
+  color: var(--w-accent);
+}
+
+.w-code .tok-k {
+  font-weight: 700;
+}
+
+.w-code .tok-t {
+  color: var(--w-accent);
+  font-weight: 700;
+}
+
+.w-code .tok-n {
+  color: var(--w-accent);
+}

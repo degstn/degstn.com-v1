@@ -18,6 +18,14 @@ const config: Config = {
         'bgDark': '#111111',
         'green-500': '#4e9a06',
         'red-500': '#ef4444',
+        // /words reads its colors from CSS variables (src/app/words/words.css)
+        // so a section can retint the whole page as it scrolls into view.
+        'w-bg': 'var(--w-bg)',
+        'w-fg': 'var(--w-fg)',
+        'w-accent': 'var(--w-accent)',
+        'w-line': 'var(--w-line)',
+        'w-muted': 'var(--w-muted)',
+        'w-faint': 'var(--w-faint)',
       },
     extend: {
       backgroundImage: {

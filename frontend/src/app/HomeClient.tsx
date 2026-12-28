@@ -1,9 +1,10 @@
 "use client";
 
 import Link from 'next/link'
-import { useState, useEffect, type ReactNode, type CSSProperties } from 'react';
+import { useState, useEffect, useRef, type ReactNode, type CSSProperties } from 'react';
 import { projects, pages } from '@/data/projects';
 import CvContent from './cv/CvContent';
+import { ArrowUpRightDots, OPEN_BUTTON_CLASS, PIXEL_CHAMFER_STYLE } from './openButton';
 
 type Project = {
   slug: string;
@@ -11,6 +12,7 @@ type Project = {
   url: string;
   image: string;
   images?: (string | { src: string; border?: boolean })[];
+  live?: string;
   description: string;
   tags: string[];
 };
@@ -20,12 +22,6 @@ const findBySlug = (slug: string): Project | null =>
 
 // Auto-bust media cache each page load so same-name S3 uploads refresh without manual versioning.
 const ASSET_VERSION = Date.now().toString();
-
-// Pixel-chamfered corners — chunkier take on the /git language bar treatment.
-const PIXEL_CHAMFER_STYLE: CSSProperties = {
-  clipPath:
-    'polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px)',
-};
 
 // Mobile: full-width rows, label left and hint pushed to the column's right
 // edge so hints stack on one vertical rail. Desktop (md+): rows shrink to
@@ -56,19 +52,6 @@ function HoverHint({ children }: { children: string }) {
   );
 }
 
-function ArrowUpRightDots({ className = '', size = 10 }: { className?: string; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 21.07 21.07" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
-      <g>
-        <path d="M1.02,20.05c-.26-.26-.4-.56-.4-.9,0-.38.13-.7.4-.94.26-.24.56-.36.9-.36.38,0,.7.12.94.36.24.24.36.55.36.94,0,.34-.12.64-.36.9-.24.26-.55.4-.94.4-.34,0-.64-.13-.9-.4ZM5.48,15.59c-.26-.26-.4-.56-.4-.9,0-.38.13-.7.4-.94.26-.24.56-.36.9-.36.38,0,.7.12.94.36.24.24.36.55.36.94,0,.34-.12.64-.36.9-.24.26-.55.4-.94.4-.34,0-.64-.13-.9-.4ZM4.63,3.24c-.39-.39-.59-.83-.59-1.33,0-.57.19-1.03.59-1.38.39-.35.83-.53,1.33-.53.57,0,1.03.18,1.38.53.35.36.53.82.53,1.38,0,.5-.18.94-.53,1.33-.36.39-.82.59-1.38.59-.5,0-.94-.19-1.33-.59ZM9.94,11.12c-.26-.26-.4-.56-.4-.9,0-.38.13-.7.4-.94.26-.24.56-.36.9-.36.38,0,.7.12.94.36.24.24.36.55.36.94,0,.34-.12.64-.36.9-.24.26-.55.4-.94.4-.34,0-.64-.13-.9-.4ZM11.23,3.24c-.39-.39-.59-.83-.59-1.33,0-.57.19-1.03.59-1.38.39-.35.83-.53,1.33-.53.57,0,1.03.18,1.38.53.35.36.53.82.53,1.38,0,.5-.18.94-.53,1.33-.36.39-.82.59-1.38.59-.5,0-.94-.19-1.33-.59ZM17.82,3.24c-.39-.39-.59-.83-.59-1.33,0-.57.19-1.03.59-1.38.39-.35.83-.53,1.33-.53.57,0,1.03.18,1.38.53.35.36.53.82.53,1.38,0,.5-.18.94-.53,1.33-.36.39-.82.59-1.38.59-.5,0-.94-.19-1.33-.59ZM17.82,9.84c-.39-.39-.59-.83-.59-1.33,0-.57.19-1.03.59-1.38.39-.35.83-.53,1.33-.53.57,0,1.03.18,1.38.53.35.36.53.82.53,1.38,0,.5-.18.94-.53,1.33-.36.39-.82.59-1.38.59-.5,0-.94-.19-1.33-.59ZM17.82,16.44c-.39-.39-.59-.83-.59-1.33,0-.57.19-1.03.59-1.38.39-.35.83-.53,1.33-.53.57,0,1.03.18,1.38.53.35.36.53.82.53,1.38,0,.5-.18.94-.53,1.33-.36.39-.82.59-1.38.59-.5,0-.94-.19-1.33-.59Z" fill="currentColor"/>
-        <path d="M9.51,11.55c-.39-.39-.59-.83-.59-1.33,0-.57.19-1.03.59-1.38.39-.35.83-.53,1.33-.53.57,0,1.03.18,1.38.53.35.36.53.82.53,1.38,0,.5-.18.94-.53,1.33-.36.39-.82.59-1.38.59-.5,0-.94-.19-1.33-.59Z" fill="currentColor"/>
-        <path d="M5.05,16.02c-.39-.39-.59-.83-.59-1.33,0-.57.19-1.03.59-1.38.39-.35.83-.53,1.33-.53.57,0,1.03.18,1.38.53.35.36.53.82.53,1.38,0,.5-.18.94-.53,1.33-.36.39-.82.59-1.38.59-.5,0-.94-.19-1.33-.59Z" fill="currentColor"/>
-        <path d="M.59,20.48c-.39-.39-.59-.83-.59-1.33,0-.57.19-1.03.59-1.38.39-.35.83-.53,1.33-.53.57,0,1.03.18,1.38.53.35.36.53.82.53,1.38,0,.5-.18.94-.53,1.33-.36.39-.82.59-1.38.59-.5,0-.94-.19-1.33-.59Z" fill="currentColor"/>
-      </g>
-    </svg>
-  );
-}
-
 // Internal urls navigate in-place; external ones open a new tab.
 function ProjectLink({ href, className, style, children }: { href: string; className?: string; style?: CSSProperties; children: ReactNode }) {
   if (href.startsWith('/')) {
@@ -89,7 +72,7 @@ function OpenCta({ href }: { href: string }) {
   return (
     <ProjectLink
       href={href}
-      className="mt-2 inline-flex items-center gap-2 bg-international-orange-engineering/80 px-4 py-1.5 text-sm font-semibold tracking-tight text-gray-50 transition-colors duration-200 hover:bg-international-orange-engineering dark:bg-international-orange/80 dark:text-bgDark dark:hover:bg-international-orange"
+      className={`mt-2 ${OPEN_BUTTON_CLASS}`}
       style={PIXEL_CHAMFER_STYLE}
     >
       open
@@ -185,6 +168,55 @@ function ProjectMedia({ project, className = '' }: { project: Project; className
   );
 }
 
+// A page of this site, shown live where a screenshot would go: the real page
+// in an <iframe>, laid out at a desktop size and scaled down to fit the same
+// 3:2 frame the screenshots use. It is always the current page, and it is
+// only a picture of it: it can't be scrolled, clicked or tabbed into. A link
+// laid over the whole frame does what clicking a screenshot does.
+const LIVE_WIDTH = 1280;
+const LIVE_HEIGHT = Math.ceil((LIVE_WIDTH * 2) / 3);
+
+function LivePage({ src, name, href, className = '' }: { src: string; name: string; href?: string; className?: string }) {
+  const frame = useRef<HTMLDivElement>(null);
+  // Unknown until the frame has been measured.
+  const [scale, setScale] = useState(0);
+
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const fit = () => setScale(el.clientWidth / LIVE_WIDTH);
+    fit();
+    const watcher = new ResizeObserver(fit);
+    watcher.observe(el);
+    return () => watcher.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={frame}
+      className={`relative aspect-[3/2] w-full overflow-hidden border border-disabled dark:border-disabled-dark ${className}`}
+    >
+      {scale > 0 && (
+        <iframe
+          src={src}
+          title={`${name}, as it is right now`}
+          tabIndex={-1}
+          aria-hidden="true"
+          inert
+          scrolling="no"
+          className="pointer-events-none absolute left-0 top-0 origin-top-left border-0"
+          style={{ width: LIVE_WIDTH, height: LIVE_HEIGHT, transform: `scale(${scale})` }}
+        />
+      )}
+      {href && (
+        <ProjectLink href={href} className="absolute inset-0">
+          <span className="sr-only">{name}</span>
+        </ProjectLink>
+      )}
+    </div>
+  );
+}
+
 // Media area for the panel/modal. All screenshots render stacked vertically at
 // the same size and flow with the panel's own scroll (no arrows, no nested
 // scroller). Every slide gets the 1px border unless it opts out with
@@ -200,6 +232,14 @@ function ProjectMediaStack({
   className?: string;
   mediaClassName?: string;
 }) {
+  if (project.live) {
+    return (
+      <div className={className}>
+        <LivePage src={project.live} name={project.name} href={linkHref} className={mediaClassName} />
+      </div>
+    );
+  }
+
   const extras = (project.images ?? []).map((entry) =>
     typeof entry === 'string' ? { src: entry, border: true } : { src: entry.src, border: entry.border ?? true }
   );
@@ -459,6 +499,7 @@ export default function HomeClient({ branch, version }: { branch: string; versio
               <section className="flex gap-6 md:gap-8">
                 <span className="inline-block w-[5ch] shrink-0 text-right tabular-nums text-lg tracking-tight font-normal text-international-orange-engineering dark:text-international-orange">2026</span>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  {pageItem('words', 'words')}
                   {projectItem('locale-center', 'locale.center')}
                   {pageItem('photography', 'photography')}
                   {pageItem('ghorman', 'ghorman')}
@@ -472,7 +513,6 @@ export default function HomeClient({ branch, version }: { branch: string; versio
                   {projectItem('cad', 'cad')}
                   {projectItem('polyline', 'polyline')}
                   {projectItem('s7em', 's7em')}
-                  {pageItem('words', 'words')}
                 </div>
               </section>
 
