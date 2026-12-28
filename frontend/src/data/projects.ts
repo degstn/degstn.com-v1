@@ -9,6 +9,9 @@ export type ProjectEntry = {
   // { src, border: false } to drop it (e.g. device-bezel shots). An empty
   // string renders a "screenshot soon" placeholder.
   images?: (string | { src: string; border?: boolean })[];
+  // For a page of this site: its path. The panel then shows the page itself,
+  // live, in place of a screenshot, so the preview can never go out of date.
+  live?: string;
   description: string;
   tags: string[];
 };
@@ -129,7 +132,9 @@ export const pages: ProjectEntry[] = [
     slug: "words",
     name: "words",
     url: "/words",
-    image: "https://cdn.degstn.com/wordsv2.png",
+    image: "",
+    // /words opens on the newest entry, so this always shows the latest one.
+    live: "/words",
     description: "Long-form writing, starting with the story of how this portfolio came to be.",
     tags: ["page", "writing"],
   },

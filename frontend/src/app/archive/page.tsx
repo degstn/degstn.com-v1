@@ -29,7 +29,7 @@ export default function ArchivePage() {
 
       <section className="mt-10 flex w-full max-w-md flex-col items-start gap-5">
         <span
-          className="inline-flex items-center bg-international-orange-engineering/80 px-3 py-1 text-xs font-semibold tracking-tight text-gray-50 dark:bg-international-orange/80 dark:text-bgDark"
+          className="inline-flex items-center bg-international-orange-engineering px-3 py-1 text-xs font-semibold tracking-tight text-gray-50 dark:bg-international-orange dark:text-bgDark"
           style={CHIP_CHAMFER}
         >
           in progress

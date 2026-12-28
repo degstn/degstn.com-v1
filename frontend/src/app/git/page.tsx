@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { GeistPixelSquare, GeistPixelGrid, GeistPixelCircle, GeistPixelTriangle, GeistPixelLine } from 'geist/font/pixel';
 import React, { useEffect, useState } from "react";
+import { OPEN_BUTTON_CLASS } from "../openButton";
 
 // We'll fetch 10 commits at a time
 const PER_PAGE = 10;
@@ -11,7 +12,7 @@ const PIXEL_CHAMFER_STYLE: React.CSSProperties = {
   clipPath:
     "polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px)",
 };
-// Chunkier 4px chamfer matching the homepage "open" button.
+// Chunkier 4px chamfer matching the homepage "open" button. ("load more" takes its colors from that button too.)
 const PIXEL_CHAMFER_BUTTON_STYLE: React.CSSProperties = {
   clipPath:
     "polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px)",
@@ -706,7 +707,7 @@ const langArray = sorted.map(([name, bytes], idx) => {
           style={PIXEL_CHAMFER_STYLE}
           className={`px-1.5 py-0.5 text-[10px] font-semibold tracking-tight ${
             DEPLOY_ENV === "production"
-              ? "bg-international-orange-engineering/80 text-gray-50 dark:bg-international-orange/80 dark:text-bgDark"
+              ? "bg-international-orange-engineering text-gray-50 dark:bg-international-orange dark:text-bgDark"
               : "bg-disabled/50 text-gray-600 dark:bg-disabled-dark/60 dark:text-gray-50"
           }`}
         >
@@ -883,7 +884,7 @@ const langArray = sorted.map(([name, bytes], idx) => {
             onClick={handleLoadMore}
             disabled={loadingCommits}
             style={PIXEL_CHAMFER_BUTTON_STYLE}
-            className="inline-flex items-center bg-international-orange-engineering/80 px-4 py-1.5 text-sm font-semibold tracking-tight text-gray-50 transition-colors duration-200 hover:bg-international-orange-engineering disabled:cursor-default disabled:bg-international-orange-engineering/40 disabled:hover:bg-international-orange-engineering/40 dark:bg-international-orange/80 dark:text-bgDark dark:hover:bg-international-orange dark:disabled:bg-international-orange/40 dark:disabled:hover:bg-international-orange/40"
+            className={`${OPEN_BUTTON_CLASS} disabled:cursor-default disabled:bg-international-orange-engineering/40 disabled:hover:bg-international-orange-engineering/40 dark:disabled:bg-international-orange/40 dark:disabled:hover:bg-international-orange/40`}
           >
             {loadingCommits ? "loading..." : "load more"}
           </button>

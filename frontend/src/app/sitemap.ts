@@ -1,19 +1,22 @@
 import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/data/site'
+import { entryPath, publishedEntries } from './words/_lib/entries'
  
 export default function sitemap(): MetadataRoute.Sitemap {
+  // One address per published /words entry (drafts are left out).
+  const wordsEntries: MetadataRoute.Sitemap = publishedEntries.map((entry) => ({
+    url: `${SITE_URL}${entryPath(entry.slug)}`,
+    lastModified: new Date(entry.date),
+    changeFrequency: 'yearly',
+    priority: 0.5,
+  }))
+
   return [
     {
       url: SITE_URL,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 1,
-    },
-    {
-      url: `${SITE_URL}/ghorman`,
-      lastModified: new Date(),
-      changeFrequency: 'hourly',
-      priority: 0.7,
     },
     {
       url: `${SITE_URL}/cv`,
@@ -57,5 +60,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.5,
     },
+    ...wordsEntries,
   ]
 }

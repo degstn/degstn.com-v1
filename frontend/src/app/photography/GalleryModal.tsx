@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
+import { ICONS } from "./icons";
 import styles from "./photography.module.css";
 
 type GalleryPhoto = {
@@ -154,54 +155,7 @@ export default function GalleryModal({
                 height="18"
                 aria-hidden="true"
               >
-                <rect
-                  x="5"
-                  y="7"
-                  width="14"
-                  height="10"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                />
-                {cropMode ? (
-                  <>
-                    <path
-                      d="M12 2L12 5M12 5L10 3M12 5L14 3"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="square"
-                      strokeLinejoin="miter"
-                    />
-                    <path
-                      d="M12 22L12 19M12 19L10 21M12 19L14 21"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="square"
-                      strokeLinejoin="miter"
-                    />
-                  </>
-                ) : (
-                  <>
-                    <path
-                      d="M12 5L12 2M12 2L10 4M12 2L14 4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="square"
-                      strokeLinejoin="miter"
-                    />
-                    <path
-                      d="M12 19L12 22M12 22L10 20M12 22L14 20"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="square"
-                      strokeLinejoin="miter"
-                    />
-                  </>
-                )}
+                {cropMode ? ICONS.cropFill : ICONS.cropFit}
               </svg>
             </button>
           </div>
