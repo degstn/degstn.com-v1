@@ -208,6 +208,33 @@
   border-left: 2px solid var(--w-accent);
 }
 
+/* A blacked-out paragraph: see Redacted in _components/prose.tsx. Each bar
+   stands where a word would, as wide as that many letters. They take the
+   color of the text, so they are solid on the light page and on the dark one.
+   (A bar is 16px tall at the usual text size: a whole number, so every line
+   of bars comes out the same thickness.) */
+.w-redacted {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.w-redact {
+  display: inline-block;
+  height: calc(1em + 2px);
+  vertical-align: -0.2em;
+  background: currentColor;
+}
+
+/* Blacked out, literally: where the text is dark (a light page), the bars,
+   and the full stops between them, are the same ink taken down to nearly
+   black. Where the text is light (a dark page), they stay the color of the
+   text, which is already as far from the page as a color can get. */
+@supports (color: oklch(from red l c h)) {
+  .w-redacted {
+    color: oklch(from var(--w-fg) clamp(0.18, calc((l - 0.6) * 1000), l) c h);
+  }
+}
+
 /* The "#" that appears beside a section title on hover. */
 .w-anchor {
   margin-left: 0.6ch;

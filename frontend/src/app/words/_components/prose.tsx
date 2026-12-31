@@ -78,15 +78,7 @@ export function Figure({
     // eslint-disable-next-line @next/next/no-img-element
     media = <img src={src} alt={alt ?? ''} loading="lazy" decoding="async" className={`block h-auto w-full ${frame}`} />
   } else {
-    media = (
-      <div
-        className="flex w-full flex-col items-center justify-center gap-2 border border-dashed border-w-line px-6 text-center"
-        style={{ aspectRatio: ratio }}
-      >
-        <span className="text-xs tracking-tight text-w-line">screenshot soon</span>
-        {alt && <span className="max-w-sm text-xs leading-5 text-w-muted">{alt}</span>}
-      </div>
-    )
+    media = <Placeholder note={alt} ratio={ratio} />
   }
 
   return (
@@ -94,6 +86,122 @@ export function Figure({
       {media}
       {caption && <figcaption className="mt-2 text-xs leading-5">{caption}</figcaption>}
     </figure>
+  )
+}
+
+// What stands in for a picture that doesn't exist yet.
+function Placeholder({ note, ratio }: { note?: string; ratio: string }) {
+  return (
+    <div
+      className="flex w-full flex-col items-center justify-center gap-2 border border-dashed border-w-line px-6 text-center"
+      style={{ aspectRatio: ratio }}
+    >
+      <span className="text-xs tracking-tight text-w-line">screenshot soon</span>
+      {note && <span className="max-w-sm text-xs leading-5 text-w-muted">{note}</span>}
+    </div>
+  )
+}
+
+/* -------------------------------------------------------------------------
+   FigurePair
+   Two pictures side by side under one caption, across the full width of the
+   column. On a phone they stack, so each stays big enough to read.
+
+     <FigurePair
+       left={{ ...pic('before'), alt: '…' }}
+       right={{ ...pic('after'), alt: '…' }}
+       caption="…"
+     />
+   ------------------------------------------------------------------------- */
+// How wide each of the two is drawn: half of a full-width figure (see
+// WIDE_SIZES), less half of the 16px between them.
+const PAIR_SIZES =
+  '(min-width: 1418px) 504px, (min-width: 1024px) calc(50vw - 205px), (min-width: 768px) calc(50vw - 177px), (min-width: 640px) 50vw, 100vw'
+
+type Picture = {
+  src?: string
+  // The file's real pixel size.
+  width?: number
+  height?: number
+  // Describes the picture. For a placeholder, it's the note on what goes there.
+  alt: string
+}
+
+export function FigurePair({
+  left,
+  right,
+  caption,
+  ratio = '3 / 2',
+}: {
+  left: Picture
+  right: Picture
+  caption?: ReactNode
+  // Shape of the placeholder boxes.
+  ratio?: string
+}) {
+  return (
+    <figure className="w-full max-w-5xl">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        {[left, right].map((picture, i) =>
+          picture.src && picture.width && picture.height ? (
+            <Image
+              key={i}
+              src={picture.src}
+              alt={picture.alt}
+              width={picture.width}
+              height={picture.height}
+              sizes={PAIR_SIZES}
+              className="block h-auto w-full border border-w-line"
+            />
+          ) : (
+            <Placeholder key={i} note={picture.alt} ratio={ratio} />
+          ),
+        )}
+      </div>
+      {caption && <figcaption className="mt-2 text-xs leading-5">{caption}</figcaption>}
+    </figure>
+  )
+}
+
+/* -------------------------------------------------------------------------
+   Redacted
+   A paragraph blacked out, as in a classified document.
+
+   There are no words under the bars. They are drawn from the made-up word
+   lengths below, so what is being kept back can't be selected, copied, found
+   in the page's source, or guessed from the shape of the bars. Don't put the
+   real text anywhere in this repository until it is meant to be read: the
+   repository is public. When it is, swap <Redacted /> for a <p>.
+
+     <Redacted />
+   ------------------------------------------------------------------------- */
+// Sentences, as the number of letters in each word.
+const REDACTED_SENTENCES = [
+  [6, 2, 9, 4, 7],
+  [3, 5, 11, 2, 6, 3, 8, 5, 7],
+  [4, 10, 2, 5, 9],
+]
+
+export function Redacted() {
+  return (
+    <p className="w-redacted">
+      <span className="sr-only">classified</span>
+      <span aria-hidden="true">
+        {REDACTED_SENTENCES.map((sentence, s) => (
+          <span key={s}>
+            {sentence.map((letters, w) => (
+              <span key={w}>
+                {/* A bar and the full stop after it stay on one line. */}
+                <span className="whitespace-nowrap">
+                  <span className="w-redact" style={{ width: `${letters}ch` }} />
+                  {w === sentence.length - 1 && '.'}
+                </span>{' '}
+              </span>
+            ))}
+          </span>
+        ))}
+      </span>
+    </p>
   )
 }
 
