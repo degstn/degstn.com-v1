@@ -183,10 +183,12 @@ export default function PixelSquare() {
 
   return (
     <figure className="w-full max-w-5xl">
-      <div className="w-own-palette grid border border-w-line md:grid-cols-[auto_minmax(0,1fr)]">
-        {/* the loupe. On a phone it sits above the specimens and follows you
-            down the list, so it is still in view when you tap one. */}
-        <div className="sticky top-0 z-10 flex gap-4 self-start border-b border-w-line bg-w-bg p-4 md:static md:block md:self-stretch md:border-b-0 md:border-r">
+      <div className="w-own-palette grid border border-w-line lg:grid-cols-[auto_minmax(0,1fr)]">
+        {/* the loupe. Where there isn't room for it beside the specimens (a
+            phone, or a tablet once the rail has taken its share) it sits above
+            them and follows you down the list, so it is still in view when you
+            tap one. */}
+        <div className="sticky top-0 z-10 flex gap-4 self-start border-b border-w-line bg-w-bg p-4 lg:static lg:block lg:self-stretch lg:border-b-0 lg:border-r">
           <div ref={loupe} className="relative shrink-0" style={{ width: LOUPE }}>
             <svg
               width={LOUPE}
@@ -200,7 +202,7 @@ export default function PixelSquare() {
               {grid && <path className="w-loupe-grid" d={LOUPE_GRID} shapeRendering="crispEdges" />}
             </svg>
           </div>
-          <p className="text-xs leading-5 md:mt-3">
+          <p className="text-xs leading-5 lg:mt-3">
             <span className="block font-bold tracking-tight">{spec.name}</span>
             <span className="block tabular-nums">
               {w} × {h} px, {spec.notch} px off each corner

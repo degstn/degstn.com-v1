@@ -6,18 +6,22 @@ import Section from '../_components/Section'
 import Swatch from '../_components/Swatch'
 import { IconSheet, MatrixRain, PhotographyChapter, PixelSquare, SiteHistory } from '../_components/lazy'
 import PinSelector from '../_components/photography/PinSelector'
-import { Commit, Figure, Out } from '../_components/prose'
+import { Commit, Figure, FigurePair, Out, Redacted } from '../_components/prose'
 import { fileUrl } from '../_lib/repo'
 import { shot, shotAt } from '../_lib/shots'
 
 // Written out from the december 2026 draft. Its pictures:
 //   - /public/sketch.png and /public/sketchartboards.png are exported from
 //     Sketch by hand (shotAt below). Export over them and the page follows.
-//   - everything in /public/words/overhaul/ was photographed from the site
-//     itself (pic() below): the shipped homepage, the two phone shots, and
-//     the photography page and its gallery before and after the redesign.
-//     homepage-shipped is the same window size as the sketch's artboard
-//     (1291 x 783) with the same thing open, so the slider lines up.
+//   - the rest are in /public/words/overhaul/ (pic() below):
+//       timemachine, timemachine1: two more Sketch artboards. Exported at 6x
+//       and saved here at a third of that (2582 x 1566), which is plenty for
+//       half a column.
+//       everything else was photographed from the site itself: the shipped
+//       homepage, the two phone shots, and the photography page and its
+//       gallery before and after the redesign. homepage-shipped is the same
+//       window size as the sketch's artboard (1291 x 783) with the same thing
+//       open, so the slider lines up.
 //
 // `draft: false` means it is published: the next push to main puts it on the
 // live site. (`true` hides it there and marks it as a draft everywhere else.)
@@ -208,6 +212,19 @@ export default function Overhaul() {
           {...shotAt('/sketchartboards.png')}
           alt="the sketch file for the redesign, zoomed out so every artboard shows: the first homepage, four options for the second, and the pages that were drawn alongside them"
           caption="the sketch file, with every artboard in it. the wheel is the blue drawing near the top."
+        />
+
+        <FigurePair
+          ratio="2582 / 1566"
+          left={{
+            ...pic('timemachine'),
+            alt: 'a sketch of the homepage with a column of tick marks running down its left edge, and the years 2026 to 2023 beside it. one tick, in 2024, is longer and darker than the rest, with a project’s name next to it. the project’s details, a phone and a watch fill the rest of the page',
+          }}
+          right={{
+            ...pic('timemachine1'),
+            alt: 'the same sketch with a different tick pulled out: photography, under 2026. its details and a laptop showing the photography globe fill the rest of the page',
+          }}
+          caption="this is the stripe press / time machine inspired navigation i was talking about earlier."
         />
 
         <Compare
@@ -580,8 +597,10 @@ export default function Overhaul() {
         </Section>
       </PhotographyChapter>
 
+      {/* Not being shared yet, so it is blacked out. What it will say is not
+          in this file, on purpose: see Redacted. */}
       <Section id="next" title="what’s next">
-        <p>I don’t know yet. The next entry might be about building a club from zero.</p>
+        <Redacted />
       </Section>
     </>
   )
