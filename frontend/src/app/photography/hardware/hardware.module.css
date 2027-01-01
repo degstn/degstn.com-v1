@@ -1,0 +1,61 @@
+/* "Enter garage", bottom right: looks like the Acknowledgements button on the left, with a garage door that rolls up on hover. */
+.garageButton {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(8, 8, 8, 0.6);
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: border-color 150ms ease, color 150ms ease, opacity 300ms ease;
+}
+
+.garageButton:hover,
+.garageButton:focus-visible {
+  border-color: #ff4f00;
+  color: #ff4f00;
+  outline: none;
+}
+
+/* The opening: a car waiting inside, seen from the front */
+.garage {
+  position: relative;
+  width: 22px;
+  height: 14px;
+  overflow: hidden;
+  border: 1px solid currentColor;
+  border-bottom-width: 2px;
+  background:
+    radial-gradient(circle at 5px 8px, #fff 0 1px, rgba(255, 240, 200, 0.55) 1.6px, transparent 3px),
+    radial-gradient(circle at 15px 8px, #fff 0 1px, rgba(255, 240, 200, 0.55) 1.6px, transparent 3px),
+    linear-gradient(#ff4f00, #ff4f00) 3px 6px / 14px 4px no-repeat,
+    linear-gradient(#b33700, #b33700) 6px 3px / 8px 3px no-repeat,
+    #1a1a1a;
+}
+
+.garageDoor {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, #2b2b2b 0 2px, #6f6f6f 2px 3px);
+  transition: transform 450ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.garageButton:hover .garageDoor,
+.garageButton:focus-visible .garageDoor {
+  transform: translateY(-84%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garageDoor {
+    transition: none;
+  }
+}
