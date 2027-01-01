@@ -1,0 +1,48 @@
+/* The stage keeps its own pixels (--w by --h, plus --bx and --by of extra picture on each side) and is scaled to the window.
+   This is worked out here and not in JS, so it is right in the first paint and while a phone is turned or unfolded. */
+.window {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  /* The size of one stage px when ... */
+  --whole: min(100vw / var(--w), 100svh / var(--h)); /* ... the whole stage is in view */
+  --cover: max(100vw / (var(--w) + 2 * var(--bx) - 2), 100svh / (var(--h) + 2 * var(--by) - 2)); /* ... the picture just covers the window, with 1 px to spare on each side */
+  --tall: max(min(1px, 100svh / var(--h)), var(--cover)); /* ... the full height is in view and the rest scrolls sideways */
+
+  /* Show all of it, as large as it fits. If that leaves bars because the window is too narrow (or very low), take --tall. */
+  --px: max(var(--whole), min(var(--tall), 99999 * (var(--cover) - var(--whole)), 99999 * (1px - var(--whole))));
+  --s: tan(atan2(var(--px), 1px)); /* --px without the unit */
+}
+
+/* As large as the window, or as the stage where that is wider: then the window scrolls. */
+.room {
+  position: relative;
+  overflow: hidden;
+  width: max(100%, var(--w) * var(--px));
+  height: max(100%, var(--h) * var(--px) - 16px);
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+  transform: translate(-50%, -50%) scale(var(--s));
+  --marker-scale: max(1, 1 / var(--s)); /* squares and labels never get smaller than at full size */
+  /* Where the window starts on the left and ends at the bottom, in stage px and before any scrolling: for things that keep to its edge. */
+  --left: min(0px, (var(--w) * 1px - 100vw / var(--s)) / 2);
+  --bottom: min((var(--h) * 1px + 100svh / var(--s)) / 2, 8px + 100svh / var(--s));
+}
+
+.picture {
+  position: absolute;
+  inset: calc(var(--by) * -1px) calc(var(--bx) * -1px);
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}

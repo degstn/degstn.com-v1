@@ -1,13 +1,13 @@
 "use client";
 
 import React from "react";
+import styles from "./ScaledStage.module.css";
 
 type ScaledStageProps = {
     stageWidth: number;
     stageHeight: number;
     backgroundUrl: string;
     children: React.ReactNode;
-    mobileBreakpointPx?: number;
     /** Extra picture around the stage, in stage px per side. The background covers stage + bleed,
         so windows wider or taller than the stage show more of the room instead of bars. */
     bleedX?: number;
@@ -16,78 +16,41 @@ type ScaledStageProps = {
     layers?: React.ReactNode;
 };
 
-export default function ScaledStage({ stageWidth, stageHeight, backgroundUrl, children, mobileBreakpointPx = 768, bleedX = 0, bleedY = 0, layers }: ScaledStageProps) {
-    const [scale, setScale] = React.useState<number>(1);
-    const [isMobile, setIsMobile] = React.useState<boolean>(false);
+/** Shows the whole stage where it fits the window. Where it doesn't, its full height is in view and it scrolls sideways (ScaledStage.module.css). */
+export default function ScaledStage({ stageWidth, stageHeight, backgroundUrl, children, bleedX = 0, bleedY = 0, layers }: ScaledStageProps) {
+    const scroller = React.useRef<HTMLDivElement>(null);
     const [showHint, setShowHint] = React.useState<boolean>(false);
 
-    // Layout effect: the right size has to be there before the first paint, or going from page to page jumps.
-    React.useLayoutEffect(() => {
-        const updateScale = () => {
-            const vw = window.innerWidth;
-            const vh = window.innerHeight;
-            const mobile = vw < mobileBreakpointPx;
-            setIsMobile(mobile);
-
-            if (mobile) {
-                setScale(1);
-            } else {
-                const scaleW = vw / stageWidth;
-                const scaleH = vh / stageHeight;
-                const nextScale = Math.max(1, Math.min(scaleW, scaleH));
-                setScale(nextScale);
-            }
-        };
-        updateScale();
-        window.addEventListener("resize", updateScale);
-        return () => window.removeEventListener("resize", updateScale);
-    }, [mobileBreakpointPx, stageWidth, stageHeight]);
-
+    // For the first seconds, or until someone scrolls, and only if there is something to scroll to
     React.useEffect(() => {
-        if (isMobile) {
-            setShowHint(true);
-            const t = window.setTimeout(() => setShowHint(false), 3500);
-            return () => window.clearTimeout(t);
-        } else {
+        const el = scroller.current;
+        if (!el) return;
+        const check = () => setShowHint(el.scrollWidth - el.clientWidth > 24 && el.scrollLeft < 8);
+        const stop = () => {
+            window.clearTimeout(timer);
+            el.removeEventListener("scroll", check);
+            window.removeEventListener("resize", check);
+        };
+        const timer = window.setTimeout(() => {
+            stop();
             setShowHint(false);
-        }
-    }, [isMobile]);
-
-    const handleScroll: React.UIEventHandler<HTMLDivElement> = (e) => {
-        if (!showHint) return;
-        const el = e.currentTarget;
-        if (el.scrollLeft > 8) setShowHint(false);
-    };
-
-    const scaledWidth = stageWidth * scale;
-    const scaledHeight = stageHeight * scale;
+        }, 3500);
+        check();
+        el.addEventListener("scroll", check, { passive: true });
+        window.addEventListener("resize", check);
+        return stop;
+    }, []);
 
     return (
         <div
-            onScroll={handleScroll}
+            ref={scroller}
             data-stage-scroll
-            className="relative w-full h-[100svh] overflow-x-auto overflow-y-hidden md:overflow-hidden md:flex md:items-center md:justify-center"
+            className={styles.window}
+            style={{ "--w": stageWidth, "--h": stageHeight, "--bx": bleedX, "--by": bleedY } as React.CSSProperties}
         >
-            <div className="relative" style={{ width: scaledWidth, height: scaledHeight }}>
-                <div
-                    className="relative"
-                    style={{
-                        width: stageWidth,
-                        height: stageHeight,
-                        transform: `scale(${scale})`,
-                        transformOrigin: "top left",
-                    }}
-                >
-                    <div
-                        aria-hidden
-                        className="absolute overflow-hidden pointer-events-none select-none"
-                        style={{
-                            left: -bleedX,
-                            top: -bleedY,
-                            width: stageWidth + 2 * bleedX,
-                            height: stageHeight + 2 * bleedY,
-                        }}
-                    >
+            <div className={styles.room}>
+                <div className={styles.stage}>
+                    <div aria-hidden className={styles.picture}>
                         {/* decoding="sync": the picture is there in the same frame as the rest of the page */}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={backgroundUrl} alt="" decoding="sync" fetchPriority="high" className="w-full h-full max-w-none object-cover" />
@@ -98,7 +61,7 @@ export default function ScaledStage({ stageWidth, stageHeight, backgroundUrl, ch
             </div>
 
             {showHint && (
-                <div className="md:hidden pointer-events-none fixed bottom-14 left-1/2 -translate-x-1/2 bg-bgDark/70 text-gray-50 text-sm px-3 py-1.5 rounded-full whitespace-nowrap">
+                <div className="pointer-events-none fixed bottom-14 left-1/2 -translate-x-1/2 bg-bgDark/70 text-gray-50 text-sm px-3 py-1.5 rounded-full whitespace-nowrap">
                     <span className="mr-1">Scroll</span>
                     <span className="mx-1">←</span>
                     <span className="mx-1">→</span>

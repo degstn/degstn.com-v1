@@ -129,6 +129,9 @@
    with the label only while the square is hovered, focused or tapped. */
 .hardware-marker.my-globe-html-container {
   position: absolute;
+  /* on small windows the photo shrinks, the squares and labels do not (ScaledStage) */
+  transform: translate(-50%, -100%) scale(var(--marker-scale, 1));
+  transform-origin: 50% calc(100% - 12.5px);
   margin-top: 12.5px; /* padding + half the pin: puts the square's centre on left/top */
   padding: 10px;
   user-select: none;
@@ -140,8 +143,9 @@
 .hardware-marker .my-globe-label {
   display: none;
   margin-bottom: 4px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
   text-align: center;
-  white-space: nowrap;
   text-shadow: 0 0 2px rgba(0, 0, 0, 0.55), 0 0 9px rgba(0, 0, 0, 0.6);
 }
 
@@ -202,10 +206,16 @@
   outline: none;
 }
 
-.hardware-marker:hover .my-globe-label,
 .hardware-marker:focus-visible .my-globe-label,
 .hardware-marker[data-open] .my-globe-label {
   display: block;
+}
+
+/* touch screens keep :hover after a tap, which would leave the label standing there */
+@media (any-hover: hover) {
+  .hardware-marker:hover .my-globe-label {
+    display: block;
+  }
 }
 
 .hardware-marker:focus-visible .my-globe-pin::before,

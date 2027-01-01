@@ -4,7 +4,8 @@ import React from "react";
 import Link from "next/link";
 import ScaledStage from "../../ScaledStage";
 import Acknowledgements from "../Acknowledgements";
-import Markers, { type Marker } from "../Markers";
+import Markers, { Arrow, type Marker } from "../Markers";
+import { useSwing } from "../useSwing";
 
 const STAGE_WIDTH = 1240;
 const STAGE_HEIGHT = 760;
@@ -31,12 +32,17 @@ const MARKERS: Marker[] = [
     { label: "Canon Speedlite EL-5 Ver. 2", href: "https://www.usa.canon.com/shop/p/speedlite-el-5-ver-2", note: "$379", x: 1107, y: 446 },
 ];
 
+const OFFICE_URL = "/photography/hardware";
+
 export default function CameraBagStage() {
+    // "Return to office": the way in, backwards.
+    const { go, leaving, layers } = useSwing({ clip: "/hardware-to-office.mp4", picture: "/hardware-office.webp", href: OFFICE_URL });
+
     return (
         <>
             <div className="absolute top-0 left-0 z-20 text-gray-50 p-4">
                 <div className="text-xs mb-1">
-                    <Link href="/photography/hardware" className="hover:underline ">
+                    <Link href={OFFICE_URL} className="hover:underline ">
                         back
                     </Link>
                 </div>
@@ -46,12 +52,22 @@ export default function CameraBagStage() {
             <ScaledStage
                 stageWidth={STAGE_WIDTH}
                 stageHeight={STAGE_HEIGHT}
-                backgroundUrl="/hardware-camerabag.webp"
+                backgroundUrl="/hardware-bag.webp"
                 bleedX={BLEED_X}
                 bleedY={BLEED_Y}
+                layers={layers}
             >
-                <div className="hardware-markers-in">
+                <div className={`hardware-markers-in transition-opacity duration-300 ${leaving ? "opacity-0 pointer-events-none" : ""}`}>
                     <Markers markers={MARKERS} />
+                    {/* on the floor left of the couch, always inside the window and over the Acknowledgements button */}
+                    <Arrow
+                        label="Return to office"
+                        href={OFFICE_URL}
+                        onClick={go}
+                        style={{ left: "max(-62px, var(--left) + 30px * var(--marker-scale))", top: "min(709px, var(--bottom) - 58px / var(--s))" }}
+                    >
+                        ←
+                    </Arrow>
                 </div>
             </ScaledStage>
             <Acknowledgements />
