@@ -2,10 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import ScaledStage from "../ScaledStage";
 import Acknowledgements from "./Acknowledgements";
-import Markers, { MarkerLabel, type Marker } from "./Markers";
+import Markers, { Arrow, type Marker } from "./Markers";
+import { useSwing } from "./useSwing";
 import styles from "./hardware.module.css";
 
 const STAGE_WIDTH = 1240;
@@ -42,66 +42,9 @@ const MARKERS: Marker[] = [
 
 const BAG_URL = "/photography/hardware/camerabag";
 
-// "Enter Camera Bag" plays a rendered clip that starts on the room picture: the camera swings round to the front
-// of the couch, the bags fade out and the gear fades in on the way. It ends on the picture of the camera bag page.
-const SWING = "/hardware-swing.mp4";
-const GEAR = "/hardware-camerabag.webp";
-const PATIENCE_MS = 3000; // clip or picture not there by then: go straight to the page
-
-const fadeIn = (el: HTMLElement, duration: number) =>
-    el.animate({ opacity: [0, 1] }, { duration, easing: "ease-in-out", fill: "forwards" }).finished;
-
-const layerClass = "absolute inset-0 w-full h-full max-w-none object-cover opacity-0";
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 export default function HardwareStage() {
-    const router = useRouter();
-    const swingRef = React.useRef<HTMLVideoElement>(null);
-    const gearRef = React.useRef<HTMLImageElement>(null);
-    const running = React.useRef(false);
-    const mounted = React.useRef(true);
-    const [leaving, setLeaving] = React.useState(false);
-    const [loadSwing, setLoadSwing] = React.useState(false);
-
-    // The room comes first. The clip and its last picture load after it, so they are ready when someone clicks.
-    React.useEffect(() => {
-        mounted.current = true;
-        const load = () => setLoadSwing(true);
-        if (document.readyState === "complete") load();
-        else window.addEventListener("load", load, { once: true });
-        return () => {
-            mounted.current = false;
-            window.removeEventListener("load", load);
-        };
-    }, []);
-
-    const enterBag = async (e: React.MouseEvent<HTMLAnchorElement>) => {
-        // New tab, new window: let the browser do it. Reduced motion: just open the page.
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        const swing = swingRef.current;
-        const gear = gearRef.current;
-        if (!swing || !gear) return;
-        e.preventDefault();
-        if (running.current) return;
-        running.current = true;
-        setLeaving(true);
-
-        // on phones the stage scrolls sideways, and the next page starts at its left edge
-        swing.closest("[data-stage-scroll]")?.scrollTo({ left: 0, behavior: "smooth" });
-
-        const picture = gear.decode().then(() => true, () => false);
-        const ended = new Promise((resolve) => swing.addEventListener("ended", resolve, { once: true }));
-        const playing = swing.play().then(() => true, () => false);
-        if (await Promise.race([playing, wait(PATIENCE_MS)])) {
-            fadeIn(swing, 120);
-            await ended;
-            // from the last frame to the sharp picture of the same thing
-            if (await Promise.race([picture, wait(PATIENCE_MS)])) await fadeIn(gear, 200);
-        }
-        if (mounted.current) router.push(BAG_URL);
-    };
+    // "Enter Camera Bag": the camera swings round to the front of the couch, the bags fade out and the gear fades in on the way.
+    const { go, leaving, layers } = useSwing({ clip: "/hardware-to-bag.mp4", picture: "/hardware-bag.webp", href: BAG_URL });
 
     return (
         <>
@@ -117,31 +60,16 @@ export default function HardwareStage() {
             <ScaledStage
                 stageWidth={STAGE_WIDTH}
                 stageHeight={STAGE_HEIGHT}
-                backgroundUrl="/hardware-room.webp"
+                backgroundUrl="/hardware-office.webp"
                 bleedX={BLEED_X}
                 bleedY={BLEED_Y}
-                layers={
-                    loadSwing && (
-                        <>
-                            <video ref={swingRef} src={SWING} muted playsInline preload="auto" className={layerClass} />
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img ref={gearRef} src={GEAR} alt="" fetchPriority="low" className={layerClass} />
-                        </>
-                    )
-                }
+                layers={layers}
             >
-                <div className={`transition-opacity duration-300 ${leaving ? "opacity-0 pointer-events-none" : ""}`}>
+                <div className={`hardware-markers-in transition-opacity duration-300 ${leaving ? "opacity-0 pointer-events-none" : ""}`}>
                     <Markers markers={MARKERS} />
-                    <Link
-                        href={BAG_URL}
-                        onClick={enterBag}
-                        draggable={false}
-                        className="my-globe-html-container hardware-marker"
-                        style={{ left: 275, top: 504 }}
-                    >
-                        <MarkerLabel>Enter Camera Bag</MarkerLabel>
-                        <span className="text-5xl text-gray-50">↓</span>
-                    </Link>
+                    <Arrow label="Enter Camera Bag" href={BAG_URL} onClick={go} style={{ left: 275, top: 504 }}>
+                        ↓
+                    </Arrow>
                 </div>
             </ScaledStage>
             <Acknowledgements />
@@ -150,7 +78,7 @@ export default function HardwareStage() {
                 href="https://casa.degstn.com/garaje"
                 target="_blank"
                 rel="noopener"
-                className={`${styles.garageButton} ${leaving ? "opacity-0 pointer-events-none" : ""}`}
+                className={`hardware-markers-in ${styles.garageButton} ${leaving ? "opacity-0 pointer-events-none" : ""}`}
             >
                 <span aria-hidden className={styles.garage}>
                     <span className={styles.garageDoor} />
