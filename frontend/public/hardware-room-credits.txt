@@ -1,0 +1,52 @@
+degstn.com/photography/hardware
+office view 1 and camera bag: 3D model and texture credits
+
+The room and the camera gear were modelled in Blender from photos. These parts come from other people's work.
+
+CC BY (credit required)
+
+LEGO Porsche 911 (10295), LDraw model by Ulrich Roder
+https://library.ldraw.org/omr/sets/1384
+
+LEGO NASA Apollo Saturn V (21309), LDraw model by Jaco van der Molen
+https://library.ldraw.org/omr/sets/875
+
+LEGO Architecture Fallingwater (21005), LDraw model by Orion Pobursky
+https://library.ldraw.org/omr/sets/13
+
+LEGO Concorde (10318), LDraw model by Florent Faramond [Makou]
+https://forums.ldraw.org/t/icons-2023/5186
+
+LEGO Ferrari F40 (76934) and all other LEGO bricks, LDraw Parts Library, by the LDraw.org part authors
+https://library.ldraw.org
+
+"2021 Macbook Pro 14" by akshatmittal, used for both laptops, materials changed
+https://sketchfab.com/3d-models/2021-macbook-pro-14-m1-pro-m1-max-f6b0b940fb6a4286b18a674ef32af2d3
+
+"EOS Canon R6" by SACHSENHITS VRmedia, measured for the grip and front curves of the EOS R5
+https://sketchfab.com/3d-models/eos-canon-r6-cd347021681f4911a93211b85f7f00a3
+
+Licences: https://creativecommons.org/licenses/by/2.0/ (Concorde and some LDraw files)
+https://creativecommons.org/licenses/by/4.0/ (the rest)
+
+(c) Apple, from the AR files on apple.com
+
+Apple Vision Pro, Mac Studio, Studio Display, AirPods Max, HomePod
+
+CC0 textures (no credit required)
+
+Poly Haven: american_walnut_veneer, black_oak_veneer, black_walnut_veneer_03, oak_veneer_05, rough_linen,
+velour_velvet, teak_veneer, rosewood_veneer_02, silver_oak_veneer_02
+https://polyhaven.com
+
+ambientCG: Marble021
+https://ambientcg.com
+
+Fonts for the lettering on keys, buttons and lenses (SIL Open Font License 1.1)
+
+Inter, https://rsms.me/inter/
+Carlito, https://github.com/google/fonts/tree/main/ofl/carlito
+Noto Sans, https://fonts.google.com/noto/specimen/Noto+Sans
+Open Sans, https://fonts.google.com/specimen/Open+Sans
+
+Names and logos on the gear belong to their owners.

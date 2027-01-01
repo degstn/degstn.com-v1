@@ -125,6 +125,103 @@
   border-color: #f9fafb;
 }
 
+/* Squares on the /photography/hardware photos: the same pin and ring, sitting on the items,
+   with the label only while the square is hovered, focused or tapped. */
+.hardware-marker.my-globe-html-container {
+  position: absolute;
+  margin-top: 12.5px; /* padding + half the pin: puts the square's centre on left/top */
+  padding: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The squares sit on the things, and some of those are white. Behind the label the photo goes out of focus: three blurs,
+   each stronger and further in than the last, so the blur itself fades out and there is no edge to see. */
+.hardware-marker .my-globe-label {
+  display: none;
+  margin-bottom: 4px;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.55), 0 0 9px rgba(0, 0, 0, 0.6);
+}
+
+.hardware-marker .my-globe-label::before {
+  content: none;
+}
+
+.hardware-label-blur {
+  position: absolute;
+  inset: -26px -44px -18px;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hardware-label-blur > span {
+  --in: 0px;
+  --x: 46px;
+  --y: 24px;
+  position: absolute;
+  inset: var(--in) calc(var(--in) * 1.4);
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
+  -webkit-mask-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.1) calc(var(--x) * 0.2), rgba(0, 0, 0, 0.5) calc(var(--x) * 0.5), rgba(0, 0, 0, 0.9) calc(var(--x) * 0.8), #000 var(--x) calc(100% - var(--x)), rgba(0, 0, 0, 0.9) calc(100% - var(--x) * 0.8), rgba(0, 0, 0, 0.5) calc(100% - var(--x) * 0.5), rgba(0, 0, 0, 0.1) calc(100% - var(--x) * 0.2), rgba(0, 0, 0, 0)),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.1) calc(var(--y) * 0.2), rgba(0, 0, 0, 0.5) calc(var(--y) * 0.5), rgba(0, 0, 0, 0.9) calc(var(--y) * 0.8), #000 var(--y) calc(100% - var(--y)), rgba(0, 0, 0, 0.9) calc(100% - var(--y) * 0.8), rgba(0, 0, 0, 0.5) calc(100% - var(--y) * 0.5), rgba(0, 0, 0, 0.1) calc(100% - var(--y) * 0.2), rgba(0, 0, 0, 0));
+  mask-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.1) calc(var(--x) * 0.2), rgba(0, 0, 0, 0.5) calc(var(--x) * 0.5), rgba(0, 0, 0, 0.9) calc(var(--x) * 0.8), #000 var(--x) calc(100% - var(--x)), rgba(0, 0, 0, 0.9) calc(100% - var(--x) * 0.8), rgba(0, 0, 0, 0.5) calc(100% - var(--x) * 0.5), rgba(0, 0, 0, 0.1) calc(100% - var(--x) * 0.2), rgba(0, 0, 0, 0)),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.1) calc(var(--y) * 0.2), rgba(0, 0, 0, 0.5) calc(var(--y) * 0.5), rgba(0, 0, 0, 0.9) calc(var(--y) * 0.8), #000 var(--y) calc(100% - var(--y)), rgba(0, 0, 0, 0.9) calc(100% - var(--y) * 0.8), rgba(0, 0, 0, 0.5) calc(100% - var(--y) * 0.5), rgba(0, 0, 0, 0.1) calc(100% - var(--y) * 0.2), rgba(0, 0, 0, 0));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.hardware-label-blur > span:nth-child(1) {
+  --blur: 2px;
+}
+
+.hardware-label-blur > span:nth-child(2) {
+  --blur: 6px;
+  --in: 6px;
+  background: rgba(8, 8, 8, 0.05);
+}
+
+.hardware-label-blur > span:nth-child(3) {
+  --blur: 14px;
+  --in: 11px;
+  background: rgba(8, 8, 8, 0.15);
+}
+
+/* keeps the square and its ring visible on white things */
+.hardware-marker .my-globe-pin {
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9));
+}
+
+.hardware-marker:hover,
+.hardware-marker:focus-visible,
+.hardware-marker[data-open] {
+  z-index: 10000;
+  outline: none;
+}
+
+.hardware-marker:hover .my-globe-label,
+.hardware-marker:focus-visible .my-globe-label,
+.hardware-marker[data-open] .my-globe-label {
+  display: block;
+}
+
+.hardware-marker:focus-visible .my-globe-pin::before,
+.hardware-marker[data-open] .my-globe-pin::before {
+  border-color: #f9fafb;
+}
+
+/* The squares on the camera bag page come up after the picture. */
+.hardware-markers-in {
+  animation: hardware-markers-in 400ms ease-out backwards;
+}
+
+@keyframes hardware-markers-in {
+  from { opacity: 0; }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;
